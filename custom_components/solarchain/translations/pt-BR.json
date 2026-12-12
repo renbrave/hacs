@@ -1,0 +1,233 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar SolarChain",
+        "description": "Informe o endereço da API da SolarChain (o preenchido é o da SolarChain). Em seguida, entre na página de login da SolarChain e volte ao Home Assistant pelo My Home Assistant. O dono da casa precisa ter ativado **Integrações de casa inteligente** na página Conexões do portal, em Casa inteligente.",
+        "data": {
+          "api_url": "URL da API",
+          "share_devices": "Compartilhar minha lista de eletrodomésticos"
+        },
+        "data_description": {
+          "api_url": "O endereço base da API da SolarChain, terminado em /prod/.",
+          "share_devices": "Envia à SolarChain o nome, fabricante, modelo e tipo dos dispositivos deste Home Assistant que parecem eletrodomésticos (máquinas de lavar, lava-louças, aquecedores de água, carregadores de carro elétrico, ar-condicionado, tomadas inteligentes), para você escolhê-los em vez de digitá-los ao adicionar um eletrodoméstico no portal. Só o dono de uma casa pode enviá-la. Você pode desativar depois nas opções da integração."
+        }
+      },
+      "devices_home": {
+        "title": "Que casa é esta?",
+        "description": "Sua conta da SolarChain é dona de várias casas. Escolha aquela em que este Home Assistant está: a lista de eletrodomésticos vai para ela.",
+        "data": {
+          "devices_home": "Casa"
+        }
+      },
+      "pick_implementation": {
+        "title": "Escolha o método de autenticação"
+      },
+      "reauth_confirm": {
+        "title": "Entrar novamente na SolarChain",
+        "description": "Entre novamente na SolarChain para {name}, com a mesma conta: o login expirou ou foi revogado, ou enviar a lista de eletrodomésticos precisa de uma permissão que o último login não pediu."
+      }
+    },
+    "error": {
+      "cannot_connect": "Não foi possível conectar à API da SolarChain nesse endereço.",
+      "not_configured": "Este servidor da SolarChain não tem login configurado para o Home Assistant.",
+      "invalid_url": "Informe um endereço https://."
+    },
+    "abort": {
+      "already_configured": "Esta conta da SolarChain já está configurada.",
+      "cannot_connect": "Não foi possível conectar à API da SolarChain.",
+      "missing_configuration": "Falta a configuração de login da SolarChain. Adicione a integração novamente.",
+      "my_required": "O login da SolarChain volta ao Home Assistant pelo My Home Assistant. Ative a integração My Home Assistant (adicione `my:` ou `default_config:` ao configuration.yaml), reinicie o Home Assistant e tente de novo.",
+      "no_access": "Esta conta da SolarChain não pode usar as integrações de casa inteligente.",
+      "no_homes": "Esta conta não tem casas com as integrações de casa inteligente ativadas. Ative-as para a sua casa no portal da SolarChain, na página Conexões de Casa inteligente, e tente de novo.",
+      "reauth_successful": "Login feito novamente.",
+      "wrong_account": "Entre com a mesma conta da SolarChain usada para configurar esta integração."
+    },
+    "create_entry": {
+      "default": "Login feito na SolarChain."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções da SolarChain",
+        "description": "O Home Assistant pode enviar à SolarChain o nome, fabricante, modelo e tipo dos seus dispositivos que parecem eletrodomésticos, para o dono da casa escolhê-los ao adicionar um eletrodoméstico no portal. Envia a lista quando ela muda e uma vez por dia. A SolarChain a apaga 30 dias depois da última vez que chegou, quando você desativa isto ou quando as integrações de casa inteligente da casa são desativadas. Só o dono de uma casa pode enviá-la. Você também pode deixar a SolarChain ligar e desligar alguns dispositivos: escolha-os abaixo, e como a SolarChain chega a eles.",
+        "data": {
+          "share_devices": "Compartilhar minha lista de eletrodomésticos",
+          "devices_home": "Casa",
+          "control_entities": "Dispositivos que o gateway da SolarChain pode ligar e desligar",
+          "control_via": "Como a SolarChain chega a eles"
+        },
+        "data_description": {
+          "devices_home": "A casa da SolarChain em que este Home Assistant está.",
+          "control_entities": "Os interruptores, aquecedores de água e aparelhos de climatização que a SolarChain pode ligar e desligar quando gerencia um aparelho: só esses, e só da forma que você escolher abaixo. Nada é permitido até você escolher. Um aparelho de climatização ou aquecedor volta ao modo em que funcionou da última vez.",
+          "control_via": "Pelo gateway da SolarChain: ele chama o Home Assistant na rede da sua casa, e o Home Assistant responde só ali (defina o endereço local em Configurações > Sistema > Rede). Pelo Home Assistant Cloud: a SolarChain o chama pela internet num endereço privado da Nabu Casa feito para isso, sem gateway; precisa do Home Assistant Cloud conectado com assinatura. De qualquer forma, chega só aos dispositivos escolhidos acima."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "A SolarChain não está conectada agora. Tente de novo quando a integração tiver carregado.",
+      "sign_in_again": "Salvo. Enviar a lista ou deixar o gateway da SolarChain ligar e desligar dispositivos precisa de uma permissão que o último login não pediu: entre novamente na SolarChain pelo aviso em Configurações > Dispositivos e serviços."
+    },
+    "error": {
+      "cloud_unavailable": "O Home Assistant Cloud não está conectado com uma assinatura ativa. Entre em Configurações > Home Assistant Cloud, ou escolha o gateway da SolarChain."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "solar_surplus": {
+        "name": "Excedente solar",
+        "state_attributes": {
+          "since": {
+            "name": "Desde"
+          }
+        }
+      },
+      "solar_window": {
+        "name": "{appliance}: janela solar",
+        "state": {
+          "off": "Fechada",
+          "on": "Aberta"
+        },
+        "state_attributes": {
+          "since": {
+            "name": "Desde"
+          },
+          "until": {
+            "name": "Até"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "battery_power": {
+        "name": "Potência da bateria"
+      },
+      "battery_soc": {
+        "name": "Nível da bateria"
+      },
+      "grid_power": {
+        "name": "Potência da rede"
+      },
+      "load_power": {
+        "name": "Consumo da casa"
+      },
+      "pv_power": {
+        "name": "Produção solar"
+      },
+      "recommendation": {
+        "name": "{appliance}: recomendação",
+        "state": {
+          "not_today": "Hoje não",
+          "run_now": "Ligar agora",
+          "unknown": "Sem dados",
+          "wait": "Aguardar"
+        },
+        "state_attributes": {
+          "power_w": {
+            "name": "Potência (W)"
+          },
+          "reason": {
+            "name": "Motivo",
+            "state": {
+              "better_later": "Mais sol depois",
+              "day_excluded": "Não é um dos seus dias",
+              "low_surplus": "Excedente insuficiente",
+              "no_data": "Sem dados recentes",
+              "outside_window": "Antes do seu horário",
+              "surplus_now": "Excedente agora",
+              "tomorrow": "Amanhã",
+              "window_over": "Horário encerrado"
+            }
+          },
+          "solar_share": {
+            "name": "Parcela solar"
+          },
+          "start_at": {
+            "name": "Início"
+          },
+          "start_day": {
+            "name": "Dia do início",
+            "state": {
+              "today": "Hoje",
+              "tomorrow": "Amanhã"
+            }
+          },
+          "start_local": {
+            "name": "Hora do início"
+          }
+        }
+      },
+      "suggested_start": {
+        "name": "{appliance}: início sugerido",
+        "state_attributes": {
+          "confidence": {
+            "name": "Confiança",
+            "state": {
+              "high": "Alta",
+              "low": "Baixa",
+              "medium": "Média"
+            }
+          },
+          "days": {
+            "name": "Dias",
+            "state": {
+              "daily": "Todos os dias",
+              "weekdays": "Dias úteis",
+              "weekends": "Fins de semana"
+            }
+          },
+          "end": {
+            "name": "Fim"
+          },
+          "expected_solar_share": {
+            "name": "Parcela solar esperada"
+          },
+          "start": {
+            "name": "Início"
+          }
+        }
+      },
+      "surplus_power": {
+        "name": "Potência excedente",
+        "state_attributes": {
+          "age_s": {
+            "name": "Idade (s)"
+          },
+          "as_of": {
+            "name": "Medição"
+          },
+          "surplus_basis": {
+            "name": "Cálculo",
+            "state": {
+              "derived": "Calculado pelo medidor da rede",
+              "estimated": "Estimado pelo consumo base",
+              "held_back": "Estimado: bateria cheia, painéis limitados",
+              "measured": "Medido"
+            }
+          }
+        }
+      },
+      "today_grid_export": {
+        "name": "Energia injetada na rede hoje"
+      },
+      "today_grid_import": {
+        "name": "Energia da rede hoje"
+      },
+      "today_load_energy": {
+        "name": "Consumo hoje"
+      },
+      "today_pv_energy": {
+        "name": "Produção solar hoje"
+      }
+    }
+  },
+  "selector": {
+    "control_via": {
+      "options": {
+        "gateway": "Pelo gateway da SolarChain, na rede da minha casa",
+        "cloud": "Pela internet, com o Home Assistant Cloud (Nabu Casa)"
+      }
+    }
+  }
+}

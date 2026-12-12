@@ -1,0 +1,73 @@
+blueprint:
+  name: SolarChain - run an appliance at its suggested start
+  description: >-
+    Starts an appliance at the time SolarChain suggests for it: the start hour
+    that the sun covered best on this kind of day (weekday or weekend) over
+    the last four weeks of your home's data. The suggestion moves with the
+    seasons. Optionally start it only while the home's solar surplus sensor
+    is on.
+  domain: automation
+  author: SolarChain
+  source_url: https://github.com/renbrave/hacs/blob/main/blueprints/automation/solarchain/run_at_suggested_start.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    suggested_start:
+      name: Suggested start
+      description: The appliance's "suggested start" sensor from SolarChain.
+      selector:
+        entity:
+          filter:
+            - integration: solarchain
+              domain: sensor
+              device_class: timestamp
+    target_entity:
+      name: Appliance
+      description: The plug, switch, script or button that starts the appliance.
+      selector:
+        entity:
+          filter:
+            - domain:
+                - switch
+                - input_boolean
+                - script
+                - button
+    solar_surplus:
+      name: Only with solar surplus (optional)
+      description: >-
+        Pick the home's "Solar surplus" sensor to start the appliance only
+        while it is on. Leave it empty to start at the suggested time anyway.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: solarchain
+              domain: binary_sensor
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: time
+    at: !input suggested_start
+
+variables:
+  target_entity: !input target_entity
+  solar_surplus: !input solar_surplus
+
+conditions:
+  - condition: template
+    value_template: "{{ solar_surplus in ['', none] or is_state(solar_surplus, 'on') }}"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ target_entity.startswith('button.') }}"
+    then:
+      - action: button.press
+        target:
+          entity_id: !input target_entity
+    else:
+      - action: homeassistant.turn_on
+        target:
+          entity_id: !input target_entity

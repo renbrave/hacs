@@ -1,0 +1,233 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect SolarChain",
+        "description": "Enter the SolarChain API address (the one filled in is SolarChain's). Next you sign in on SolarChain's login page and come back to Home Assistant through My Home Assistant. The home's owner must have turned on **Smart home integrations** on the portal's Connections page, under Smart home.",
+        "data": {
+          "api_url": "API URL",
+          "share_devices": "Share my appliance list"
+        },
+        "data_description": {
+          "api_url": "The base address of the SolarChain API, ending in /prod/.",
+          "share_devices": "Sends SolarChain the name, manufacturer, model and type of this Home Assistant's devices that look like appliances (washing machines, dishwashers, water heaters, EV chargers, air conditioners, smart plugs), so you pick them instead of typing them when you add an appliance in the portal. Only a home's owner can send it. You can turn it off later in the integration's options."
+        }
+      },
+      "devices_home": {
+        "title": "Which home is this?",
+        "description": "Your SolarChain account owns several homes. Pick the one this Home Assistant is in: its appliance list goes there.",
+        "data": {
+          "devices_home": "Home"
+        }
+      },
+      "pick_implementation": {
+        "title": "Pick an authentication method"
+      },
+      "reauth_confirm": {
+        "title": "Sign in to SolarChain again",
+        "description": "Sign in to SolarChain again for {name}, with the same account: the sign-in expired or was revoked, or sending the appliance list needs a permission the last sign-in didn't ask for."
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't reach the SolarChain API at that address.",
+      "not_configured": "This SolarChain server has no Home Assistant sign-in set up.",
+      "invalid_url": "Enter an https:// address."
+    },
+    "abort": {
+      "already_configured": "This SolarChain account is already set up.",
+      "cannot_connect": "Couldn't reach the SolarChain API.",
+      "missing_configuration": "SolarChain's sign-in settings are missing. Add the integration again.",
+      "my_required": "SolarChain's sign-in comes back to Home Assistant through My Home Assistant. Turn on the My Home Assistant integration (add `my:` or `default_config:` to configuration.yaml), restart Home Assistant and try again.",
+      "no_access": "This SolarChain account can't use the smart home integrations.",
+      "no_homes": "This account has no homes with smart home integrations turned on. Turn them on for your home in the SolarChain portal, on the Connections page under Smart home, then try again.",
+      "reauth_successful": "Signed in again.",
+      "wrong_account": "Sign in with the same SolarChain account that set up this integration."
+    },
+    "create_entry": {
+      "default": "Signed in to SolarChain."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SolarChain options",
+        "description": "Home Assistant can send SolarChain the name, manufacturer, model and type of its devices that look like appliances, so the home's owner picks them when adding an appliance in the portal. It sends the list when it changes and once a day. SolarChain deletes it 30 days after it last came, when you turn this off, or when the home's smart home integrations are turned off. Only a home's owner can send it. You can also let SolarChain switch some devices: pick them below, and how SolarChain reaches them.",
+        "data": {
+          "share_devices": "Share my appliance list",
+          "devices_home": "Home",
+          "control_entities": "Devices SolarChain's gateway may switch",
+          "control_via": "How SolarChain reaches them"
+        },
+        "data_description": {
+          "devices_home": "The SolarChain home this Home Assistant is in.",
+          "control_entities": "The switches, water heaters and climate devices SolarChain may turn on and off when it manages an appliance: only these, and only the way you choose below. Nothing is allowed until you pick. A climate device or water heater goes back to the mode it last ran in.",
+          "control_via": "Through the SolarChain gateway: it calls Home Assistant on your home's network, and Home Assistant answers only there (set its local address under Settings > System > Network). Through Home Assistant Cloud: SolarChain calls it over the internet at a private Nabu Casa address made for it, with no gateway needed; it needs Home Assistant Cloud signed in with a subscription. Either way it reaches only the devices picked above."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "SolarChain isn't connected right now. Try again once the integration has loaded.",
+      "sign_in_again": "Saved. Sending the list or letting SolarChain's gateway switch devices needs a permission the last sign-in didn't ask for: sign in to SolarChain again from the notification under Settings > Devices & services."
+    },
+    "error": {
+      "cloud_unavailable": "Home Assistant Cloud isn't signed in with an active subscription. Sign in under Settings > Home Assistant Cloud, or choose the SolarChain gateway."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "solar_surplus": {
+        "name": "Solar surplus",
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          }
+        }
+      },
+      "solar_window": {
+        "name": "{appliance} solar window",
+        "state": {
+          "off": "Closed",
+          "on": "Open"
+        },
+        "state_attributes": {
+          "since": {
+            "name": "Since"
+          },
+          "until": {
+            "name": "Until"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "battery_soc": {
+        "name": "Battery level"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "load_power": {
+        "name": "Home consumption"
+      },
+      "pv_power": {
+        "name": "Solar power"
+      },
+      "recommendation": {
+        "name": "{appliance} recommendation",
+        "state": {
+          "not_today": "Not today",
+          "run_now": "Run now",
+          "unknown": "Unknown",
+          "wait": "Wait"
+        },
+        "state_attributes": {
+          "power_w": {
+            "name": "Power (W)"
+          },
+          "reason": {
+            "name": "Reason",
+            "state": {
+              "better_later": "More sun later",
+              "day_excluded": "Not one of its days",
+              "low_surplus": "Not enough surplus",
+              "no_data": "No recent data",
+              "outside_window": "Before its start window",
+              "surplus_now": "Surplus now",
+              "tomorrow": "Tomorrow",
+              "window_over": "Start window over"
+            }
+          },
+          "solar_share": {
+            "name": "Solar share"
+          },
+          "start_at": {
+            "name": "Start at"
+          },
+          "start_day": {
+            "name": "Start day",
+            "state": {
+              "today": "Today",
+              "tomorrow": "Tomorrow"
+            }
+          },
+          "start_local": {
+            "name": "Local start"
+          }
+        }
+      },
+      "suggested_start": {
+        "name": "{appliance} suggested start",
+        "state_attributes": {
+          "confidence": {
+            "name": "Confidence",
+            "state": {
+              "high": "High",
+              "low": "Low",
+              "medium": "Medium"
+            }
+          },
+          "days": {
+            "name": "Days",
+            "state": {
+              "daily": "Every day",
+              "weekdays": "Weekdays",
+              "weekends": "Weekends"
+            }
+          },
+          "end": {
+            "name": "End"
+          },
+          "expected_solar_share": {
+            "name": "Expected solar share"
+          },
+          "start": {
+            "name": "Start"
+          }
+        }
+      },
+      "surplus_power": {
+        "name": "Surplus power",
+        "state_attributes": {
+          "age_s": {
+            "name": "Age (s)"
+          },
+          "as_of": {
+            "name": "Measured at"
+          },
+          "surplus_basis": {
+            "name": "Basis",
+            "state": {
+              "derived": "Derived from the grid meter",
+              "estimated": "Estimated from the base load",
+              "held_back": "Estimated: battery full, panels held back",
+              "measured": "Measured"
+            }
+          }
+        }
+      },
+      "today_grid_export": {
+        "name": "Grid export today"
+      },
+      "today_grid_import": {
+        "name": "Grid import today"
+      },
+      "today_load_energy": {
+        "name": "Consumption today"
+      },
+      "today_pv_energy": {
+        "name": "Solar energy today"
+      }
+    }
+  },
+  "selector": {
+    "control_via": {
+      "options": {
+        "gateway": "Through the SolarChain gateway, on my home's network",
+        "cloud": "Over the internet, through Home Assistant Cloud (Nabu Casa)"
+      }
+    }
+  }
+}

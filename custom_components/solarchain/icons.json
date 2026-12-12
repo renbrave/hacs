@@ -1,0 +1,58 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "solar_surplus": {
+        "default": "mdi:solar-power-variant",
+        "state": {
+          "off": "mdi:solar-power-variant-outline"
+        }
+      },
+      "solar_window": {
+        "default": "mdi:white-balance-sunny",
+        "state": {
+          "off": "mdi:weather-sunset-down"
+        }
+      }
+    },
+    "sensor": {
+      "battery_power": {
+        "default": "mdi:battery-charging"
+      },
+      "grid_power": {
+        "default": "mdi:transmission-tower"
+      },
+      "load_power": {
+        "default": "mdi:home-lightning-bolt"
+      },
+      "pv_power": {
+        "default": "mdi:solar-power"
+      },
+      "recommendation": {
+        "default": "mdi:lightbulb-on-outline",
+        "state": {
+          "not_today": "mdi:calendar-remove",
+          "run_now": "mdi:power-plug",
+          "wait": "mdi:timer-sand"
+        }
+      },
+      "suggested_start": {
+        "default": "mdi:clock-start"
+      },
+      "surplus_power": {
+        "default": "mdi:solar-power-variant"
+      },
+      "today_grid_export": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "today_grid_import": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "today_load_energy": {
+        "default": "mdi:home-lightning-bolt"
+      },
+      "today_pv_energy": {
+        "default": "mdi:solar-power"
+      }
+    }
+  }
+}

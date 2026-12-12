@@ -1,0 +1,150 @@
+blueprint:
+  name: SolarChain - follow the solar surplus
+  description: >-
+    For loads that can start and stop at any time, such as an electric water
+    heater or an EV charger: turns a switch on when the home's surplus power
+    stays above one threshold for some minutes, and off when it stays below
+    another. The surplus is what the panels make minus what the house uses,
+    so it already drops by the load's power once the load runs: an off
+    threshold below 0 W keeps it on while the sun covers most of it.
+    Thresholds are in the sensor's unit (W unless you changed it). With a
+    time window it turns on only inside it and turns off at its end.
+  domain: automation
+  author: SolarChain
+  source_url: https://github.com/renbrave/hacs/blob/main/blueprints/automation/solarchain/follow_solar_surplus.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    surplus_power:
+      name: Surplus power
+      description: The home's "Surplus power" sensor from SolarChain.
+      selector:
+        entity:
+          filter:
+            - integration: solarchain
+              domain: sensor
+              device_class: power
+    target_entity:
+      name: Switch
+      description: The switch of the water heater, EV charger or other load.
+      selector:
+        entity:
+          filter:
+            - domain:
+                - switch
+                - input_boolean
+    on_above:
+      name: Turn on above
+      default: 2000
+      selector:
+        number:
+          min: 0
+          max: 22000
+          step: 50
+          unit_of_measurement: W
+          mode: box
+    on_minutes:
+      name: Turn on after (minutes above)
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+          mode: box
+    off_below:
+      name: Turn off below
+      default: 500
+      selector:
+        number:
+          min: -22000
+          max: 22000
+          step: 50
+          unit_of_measurement: W
+          mode: box
+    off_minutes:
+      name: Turn off after (minutes below)
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+          mode: box
+    window_start:
+      name: Only from (optional)
+      description: Start of the time window. Leave both times at 00:00 for all day.
+      default: "00:00:00"
+      selector:
+        time: {}
+    window_end:
+      name: Only until (optional)
+      description: End of the time window; the switch turns off then.
+      default: "00:00:00"
+      selector:
+        time: {}
+
+mode: queued
+max_exceeded: silent
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input surplus_power
+    above: !input on_above
+    for:
+      minutes: !input on_minutes
+    id: surplus_high
+  - trigger: numeric_state
+    entity_id: !input surplus_power
+    below: !input off_below
+    for:
+      minutes: !input off_minutes
+    id: surplus_low
+  # When the window opens with the surplus already high, the trigger above
+  # won't fire again until the surplus dips, so check at the window's start.
+  - trigger: time
+    at: !input window_start
+    id: window_start
+  - trigger: time
+    at: !input window_end
+    id: window_end
+
+variables:
+  window_start: !input window_start
+  window_end: !input window_end
+  limited: "{{ window_start != window_end }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id:
+              - surplus_high
+              - window_start
+          # after == before means all day.
+          - condition: time
+            after: !input window_start
+            before: !input window_end
+          - condition: numeric_state
+            entity_id: !input surplus_power
+            above: !input on_above
+        sequence:
+          - action: homeassistant.turn_on
+            target:
+              entity_id: !input target_entity
+      - conditions:
+          - condition: trigger
+            id: surplus_low
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input target_entity
+      - conditions:
+          - condition: trigger
+            id: window_end
+          - condition: template
+            value_template: "{{ limited }}"
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input target_entity

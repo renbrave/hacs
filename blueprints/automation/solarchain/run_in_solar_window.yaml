@@ -1,0 +1,118 @@
+blueprint:
+  name: SolarChain - run an appliance in its solar window
+  description: >-
+    Turns an appliance on when its SolarChain **solar window** opens. The
+    window opens at most once a day, the first time SolarChain sees enough
+    solar surplus for the appliance inside its start window, and stays open
+    for the appliance's run time. Pick the appliance's solar window sensor and
+    the plug, switch, script or button that starts it. It fires only when the
+    window changes from closed to open, so restarting Home Assistant or
+    reloading SolarChain during an open window doesn't start it twice.
+  domain: automation
+  author: SolarChain
+  source_url: https://github.com/renbrave/hacs/blob/main/blueprints/automation/solarchain/run_in_solar_window.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    solar_window:
+      name: Solar window
+      description: The appliance's "solar window" sensor from SolarChain.
+      selector:
+        entity:
+          filter:
+            - integration: solarchain
+              domain: binary_sensor
+    target_entity:
+      name: Appliance
+      description: The plug, switch, script or button that starts the appliance.
+      selector:
+        entity:
+          filter:
+            - domain:
+                - switch
+                - input_boolean
+                - script
+                - button
+    turn_off_when_closed:
+      name: Turn off when the window closes
+      description: >-
+        Turns the plug or switch off (or stops the script) when the solar
+        window closes, after the appliance's run time. Buttons are left alone.
+      default: false
+      selector:
+        boolean: {}
+    notify_entities:
+      name: Notify (optional)
+      description: Notification entities to tell when the appliance is turned on, such as your phone's.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+    message:
+      name: Notification text
+      description: Templates work; target_name and window_name hold the friendly names.
+      default: "{{ target_name }} turned on with the sun ({{ window_name }})."
+      selector:
+        text: {}
+
+mode: queued
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input solar_window
+    from: "off"
+    to: "on"
+    id: opened
+  - trigger: state
+    entity_id: !input solar_window
+    from: "on"
+    to: "off"
+    id: closed
+
+variables:
+  target_entity: !input target_entity
+  turn_off_when_closed: !input turn_off_when_closed
+  notify_entities: !input notify_entities
+  is_button: "{{ target_entity.startswith('button.') }}"
+  target_name: "{{ state_attr(target_entity, 'friendly_name') or target_entity }}"
+  window_name: "{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: opened
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_button }}"
+            then:
+              - action: button.press
+                target:
+                  entity_id: !input target_entity
+            else:
+              - action: homeassistant.turn_on
+                target:
+                  entity_id: !input target_entity
+          - if:
+              - condition: template
+                value_template: "{{ notify_entities | count > 0 }}"
+            then:
+              - action: notify.send_message
+                target:
+                  entity_id: !input notify_entities
+                data:
+                  title: SolarChain
+                  message: !input message
+      - conditions:
+          - condition: trigger
+            id: closed
+          - condition: template
+            value_template: "{{ turn_off_when_closed and not is_button }}"
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input target_entity
