@@ -10,15 +10,18 @@ automation starts the dishwasher, water heater or EV charger with the sun.
 Your automations can switch the appliances, with the blueprints below or
 your own. Or, from version 0.3.0, you can let the SolarChain gateway in your
 home switch the switches, water heaters and climate devices you pick, so
-SolarChain manages those appliances itself as it does a Smart Life or
-eWeLink plug (see [Let SolarChain switch devices](#let-solarchain-switch-devices)).
+SolarChain manages those appliances itself (see
+[Let SolarChain switch devices](#let-solarchain-switch-devices)).
 Besides that, the one thing it sends is this Home Assistant's appliance
 list, and only if the home's owner turns that on (see
 [The appliance list](#the-appliance-list)).
 
 ## Requirements
 
-- **Home Assistant 2026.10 or later** (tested with 2026.10.2).
+- **Home Assistant 2026.11 or later**, which installs it from its
+  Marketplace, or 2026.10 with HACS (the tests run on 2026.10.2).
+- **An administrator account** in Home Assistant: only administrators
+  install from the Marketplace.
 - **My Home Assistant.** SolarChain's sign-in sends you back to
   `https://my.home-assistant.io/redirect/oauth`, the only return address its
   Home Assistant client accepts, and Home Assistant uses that address only
@@ -34,46 +37,57 @@ list, and only if the home's owner turns that on (see
   integrations** on the *Integrations* page. Homes with it off don't appear in
   Home Assistant.
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-### With HACS (recommended)
+### From Home Assistant's Marketplace (2026.11 and later)
 
-[HACS](https://hacs.xyz) is Home Assistant's community store: it installs the
-integration from the screen and tells you when there's a new version.
+The Marketplace is built into Home Assistant (**Settings → Marketplace**).
+SolarChain isn't in its catalog yet, so it is added from its link, and the
+Marketplace asks for a GitHub connection the first time (a free GitHub
+account; the connection reads only public information).
 
-1. [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=renbrave&repository=hacs&category=integration)
-   (or in HACS: **⋮ → Custom repositories**, `https://github.com/renbrave/hacs`,
-   type **Integration**), then **Download**.
-2. Restart Home Assistant (**Settings → System → Restart**).
-3. [![Add SolarChain](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=solarchain)
-   and sign in (see [Set up](#set-up)).
+1. [![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=renbrave&repository=hacs&category=integration)
+   The first time, accept the Marketplace's warning and **Connect GitHub**:
+   Home Assistant shows a code; open GitHub's link, sign in, enter the code
+   and authorize. Then open the link again.
+2. **Add** (the repository `renbrave/hacs`), then **Install**.
+3. SolarChain's setup opens by itself, with no restart (see [Set up](#set-up)).
 
-Updates show in HACS and in **Settings → Updates**. No HACS yet? It is
-installed once; on Home Assistant OS with its add-on, no terminal:
-[hacs.xyz/docs/use](https://hacs.xyz/docs/use/).
+Without the link: **Settings → Marketplace → Add from link**, `renbrave/hacs`.
+New versions show in **Settings → Updates**.
 
-### Without HACS
+### With HACS (Home Assistant 2026.10)
+
+The same link opens HACS (or **⋮ → Custom repositories**,
+`https://github.com/renbrave/hacs`, type **Integration**): **Download**,
+restart Home Assistant, then add SolarChain under **Settings → Devices &
+services → Add integration**.
+
+### Without the Marketplace
 
 In the SolarChain portal, **Smart home → Integrations → Home Assistant →
-Install the integration → Without HACS** gives a link valid for 15 minutes:
-one command for Home Assistant's **Terminal & SSH** add-on (it downloads the
-integration, checks it and unpacks it into `/config/custom_components/`), or
-the `.zip` to unpack there yourself (Samba share or the File editor add-on),
-so you have `/config/custom_components/solarchain/manifest.json`. Then
-restart Home Assistant and add the integration. A new version is installed
-the same way.
+Install the integration → Without the Marketplace** gives a link valid for 15
+minutes: one command for Home Assistant's **Terminal & SSH** app (it
+downloads the integration, checks it and unpacks it into
+`/config/custom_components/`), or the `.zip` to unpack there yourself (Samba
+share or the File editor app), so you have
+`/config/custom_components/solarchain/manifest.json`. Then restart Home
+Assistant and add the integration. A new version is installed the same way.
+<!-- ha-marketplace:exclude-end -->
 
 ## Set up
 
-1. **Settings → Devices & services → Add integration → SolarChain.**
-2. The API URL comes filled in
-   (`https://jz1xtynw8l.execute-api.us-east-1.amazonaws.com/prod/`). Change it
+1. The setup opens once the Marketplace has installed the integration; later,
+   **Settings → Devices & services → Add integration → SolarChain**.
+2. The API URL comes filled in (`https://api.solarchain.cl/`). Change it
    only for another SolarChain deployment; it must be `https://`. Tick **Share
    my appliance list** if you own the home and want to pick its appliances
    from Home Assistant's devices in the portal (off unless you tick it).
-3. Sign in on SolarChain's login page. My Home Assistant brings you back and
-   the integration lists your homes. Sharing, with several homes of your own,
-   it asks which one this Home Assistant is in.
+3. Sign in on SolarChain's login page (`auth.solarchain.cl`, in Home
+   Assistant's language). My Home Assistant brings you back and the
+   integration lists your homes. Sharing, with several homes of your own, it
+   asks which one this Home Assistant is in.
 4. Each home becomes a device with the entities below. The entry is named
    after the home, or "SolarChain" when the account sees several.
 
@@ -155,8 +169,7 @@ Assistant*), filling in the name and type.
 ## Let SolarChain switch devices
 
 SolarChain can turn the appliances it manages on and off through Home
-Assistant, the way it does with Smart Life or eWeLink plugs. It never holds a
-Home Assistant token: it reaches one webhook that acts only on the devices
+Assistant. It never holds a Home Assistant token: it reaches one webhook that acts only on the devices
 you picked, one of two ways (**Configure → How SolarChain reaches them**):
 
 - **Through the SolarChain gateway** (the default): the gateway installed in
@@ -210,6 +223,24 @@ picks one there, and *Managed by SolarChain* switches it.
   answers only your local network; through Home Assistant Cloud it has its
   own id, and its cloudhook address is a secret like that id. Neither is
   shown anywhere (diagnostics hide them). Removing every device closes it.
+- **Sign-in.** OAuth 2.0 authorization code with PKCE, on SolarChain's login
+  page. Home Assistant is a public client: there's no client secret, and the
+  integration never sees your password. The API URL and the sign-in
+  endpoints must be `https://`.
+- **Tokens.** Home Assistant stores them in its config entry
+  (`/config/.storage/core.config_entries`) and refreshes them. The
+  integration never logs them; diagnostics redact the tokens and the client ID.
+- **What travels.** From SolarChain: the home's current powers, today's
+  energy, recommendations, trigger sensors and routines. To SolarChain: the
+  appliance list above, only while you share it. SolarChain's privacy policy
+  (§14) covers it. The logs and diagnostics count the devices sent, never
+  name them.
+- **Revoking.** Removing the integration deletes Home Assistant's copy of the
+  tokens. On SolarChain's side, the home's owner turning off *Smart home
+  integrations* cuts the home off at once (and deletes the appliance list),
+  and disabling the account in the portal stops its sign-in from being
+  refreshed. A sign-in otherwise lasts 90 days, then Home Assistant asks for
+  a new one.
 
 ## Blueprints
 
@@ -348,22 +379,3 @@ The water heater at its suggested start, unless SolarChain says to wait:
 
   and download the diagnostics from the integration's menu (tokens and the
   client ID are redacted).
-
-- **Sign-in.** OAuth 2.0 authorization code with PKCE, on SolarChain's login
-  page. Home Assistant is a public client: there's no client secret, and the
-  integration never sees your password. The API URL and the sign-in
-  endpoints must be `https://`.
-- **Tokens.** Home Assistant stores them in its config entry
-  (`/config/.storage/core.config_entries`) and refreshes them. The
-  integration never logs them; diagnostics redact the tokens and the client ID.
-- **What travels.** From SolarChain: the home's current powers, today's
-  energy, recommendations, trigger sensors and routines. To SolarChain: the
-  appliance list above, only while you share it. SolarChain's privacy policy
-  (§14) covers it. The logs and diagnostics count the devices sent, never
-  name them.
-- **Revoking.** Removing the integration deletes Home Assistant's copy of the
-  tokens. On SolarChain's side, the home's owner turning off *Smart home
-  integrations* cuts the home off at once (and deletes the appliance list),
-  and disabling the account in the portal stops its sign-in from being
-  refreshed. A sign-in otherwise lasts 90 days, then Home Assistant asks for
-  a new one.

@@ -1,5 +1,6 @@
 """Config flow for SolarChain: the API URL and whether to share this Home
-Assistant's appliance list, then SolarChain's sign-in page (OAuth 2.0
+Assistant's appliance list, then SolarChain's sign-in page, in Home
+Assistant's language when it has it (OAuth 2.0
 authorization code with PKCE, redirect through My Home Assistant). The
 options choose again whether to share the list, for which home, and which
 switches, water heaters and climate devices SolarChain's gateway may switch
@@ -41,6 +42,7 @@ from .api import (
     SolarChainForbiddenError,
     TokenProvider,
     has_devices_scope,
+    login_language,
     normalize_api_url,
     owned_homes,
     parse_oauth_config,
@@ -113,8 +115,15 @@ class SolarChainFlowHandler(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, 
     @property
     def extra_authorize_data(self) -> dict[str, Any]:
         """The scopes the server offers (openid solarchain/home.read), with
-        solarchain/home.devices only when the appliance list is shared."""
-        return {"scope": sign_in_scope(self._oauth["scope"], self._share)} if self._oauth else {}
+        solarchain/home.devices only when the appliance list is shared, and
+        the sign-in page's language: Home Assistant's, when the page has it
+        (the classic page at the old address ignores it)."""
+        if not self._oauth:
+            return {}
+        data = {"scope": sign_in_scope(self._oauth["scope"], self._share)}
+        if (lang := login_language(self.hass.config.language)) is not None:
+            data["lang"] = lang
+        return data
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the API URL and read the server's sign-in settings."""

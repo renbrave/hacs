@@ -3,13 +3,13 @@
     "step": {
       "user": {
         "title": "Conectar SolarChain",
-        "description": "Ingresa la dirección de la API de SolarChain (la que aparece es la de SolarChain). Después inicias sesión en la página de SolarChain y vuelves a Home Assistant a través de My Home Assistant. El dueño de la casa tiene que haber activado **Integraciones de casa inteligente** en la página Conexiones del portal, bajo Hogar inteligente.",
+        "description": "Después inicias sesión en la página de SolarChain y vuelves a Home Assistant a través de My Home Assistant. El dueño de la casa tiene que haber activado **Integraciones de casa inteligente** en la página Integraciones del portal, bajo Hogar inteligente.",
         "data": {
           "api_url": "URL de la API",
           "share_devices": "Compartir mi lista de electrodomésticos"
         },
         "data_description": {
-          "api_url": "La dirección base de la API de SolarChain, terminada en /prod/.",
+          "api_url": "La dirección de SolarChain. Cámbiala solo si SolarChain te da otra.",
           "share_devices": "Envía a SolarChain el nombre, fabricante, modelo y tipo de los dispositivos de este Home Assistant que parecen electrodomésticos (lavadoras, lavavajillas, termos, cargadores de auto, aires acondicionados, enchufes inteligentes), para que los elijas en vez de escribirlos al agregar un electrodoméstico en el portal. Solo el dueño de una casa puede enviarla. Puedes apagarlo después en las opciones de la integración."
         }
       },

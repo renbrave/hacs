@@ -30,7 +30,8 @@ VIA_CLOUD: Final = "cloud"
 CONTROL_VIA: Final = (VIA_GATEWAY, VIA_CLOUD)
 CONF_CLOUD_WEBHOOK_ID: Final = "cloud_webhook_id"
 CONF_CLOUDHOOK_URL: Final = "cloudhook_url"
-DEFAULT_API_URL: Final = "https://jz1xtynw8l.execute-api.us-east-1.amazonaws.com/prod/"
+# SolarChain's API at its own address (the same API as its execute-api URL).
+DEFAULT_API_URL: Final = "https://api.solarchain.cl/"
 
 # The backend reads a home without a time zone as Chilean (lib/ranges.py).
 DEFAULT_TIMEZONE: Final = "America/Santiago"

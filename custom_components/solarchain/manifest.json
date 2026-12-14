@@ -4,10 +4,16 @@
   "after_dependencies": [
     "cloud"
   ],
+  "categories": [
+    "energy.solar_batteries"
+  ],
   "codeowners": [
     "@renbrave"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [
     "auth",
     "webhook"
@@ -17,5 +23,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/renbrave/hacs/issues",
   "requirements": [],
-  "version": "0.4.2"
+  "version": "0.5.0"
 }

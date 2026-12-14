@@ -3,13 +3,13 @@
     "step": {
       "user": {
         "title": "Connect SolarChain",
-        "description": "Enter the SolarChain API address (the one filled in is SolarChain's). Next you sign in on SolarChain's login page and come back to Home Assistant through My Home Assistant. The home's owner must have turned on **Smart home integrations** on the portal's Connections page, under Smart home.",
+        "description": "Next you sign in on SolarChain's login page and come back to Home Assistant through My Home Assistant. The home's owner must have turned on **Smart home integrations** on the portal's Integrations page, under Smart home.",
         "data": {
           "api_url": "API URL",
           "share_devices": "Share my appliance list"
         },
         "data_description": {
-          "api_url": "The base address of the SolarChain API, ending in /prod/.",
+          "api_url": "SolarChain's address. Change it only if SolarChain gives you another one.",
           "share_devices": "Sends SolarChain the name, manufacturer, model and type of this Home Assistant's devices that look like appliances (washing machines, dishwashers, water heaters, EV chargers, air conditioners, smart plugs), so you pick them instead of typing them when you add an appliance in the portal. Only a home's owner can send it. You can turn it off later in the integration's options."
         }
       },

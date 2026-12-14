@@ -87,6 +87,25 @@ def _https(value: Any) -> URL | None:
     return url
 
 
+# The languages of SolarChain's sign-in page (Cognito managed login's `lang`);
+# for any other it shows English.
+LOGIN_LANGUAGES = ("de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pt-BR", "zh-CN", "zh-TW")
+
+
+def login_language(language: Any) -> str | None:
+    """The sign-in page's language for Home Assistant's (es-419 is es, pt is
+    pt-BR, zh-Hant and zh-HK are zh-TW), or None when the page hasn't it."""
+    if not isinstance(language, str) or not language.strip():
+        return None
+    tag = language.strip().replace("_", "-").lower()
+    base = tag.split("-")[0]
+    if base == "pt":
+        return "pt-BR"
+    if base == "zh":
+        return "zh-TW" if tag in ("zh-hant", "zh-tw", "zh-hk") else "zh-CN"
+    return base if base in LOGIN_LANGUAGES else None
+
+
 def normalize_api_url(value: Any) -> str | None:
     """The API base URL with a trailing slash, or None unless it is a plain
     https URL (no credentials, query or fragment)."""
