@@ -1,0 +1,7 @@
+# Keeps the pinned actions of the two checks up to date.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
