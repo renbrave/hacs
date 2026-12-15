@@ -33,9 +33,10 @@ from aiohttp import web
 
 from homeassistant.components import webhook
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.core import Context, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
@@ -46,9 +47,11 @@ from .const import (
     CONF_CLOUDHOOK_URL,
     CONF_CONTROL_ENTITIES,
     CONF_CONTROL_VIA,
+    CONF_DEVICES_HOME,
     CONF_WEBHOOK_ID,
     CONTROL_VIA,
     DOMAIN,
+    EVENT_SWITCHED,
     VIA_CLOUD,
     VIA_GATEWAY,
 )
@@ -190,6 +193,22 @@ class ControlRuntime:
             return control.power_w(state.state, state.attributes.get("unit_of_measurement")), True
         return None, False
 
+    def _switched(self, entity: control.EntityState, on: bool) -> dict[str, Any]:
+        """The Activity line's data: the entity, on or off, and the home's
+        device it belongs on (the home the device list is for, else the only
+        one)."""
+        data: dict[str, Any] = {"entity_id": entity.entity_id, "name": entity.name or entity.entity_id, "on": on}
+        site_id = self.entry.options.get(CONF_DEVICES_HOME)
+        homes = getattr(getattr(self.entry, "runtime_data", None), "data", None) or {}
+        if site_id is None and len(homes) == 1:
+            site_id = next(iter(homes))
+        if isinstance(site_id, str):
+            device = dr.async_get(self.hass).async_get_device_by_identifier(
+                (DOMAIN, site_id), self.entry.entry_id)
+            if device is not None:
+                data[ATTR_DEVICE_ID] = device.id
+        return data
+
     def local_url(self) -> str | None:
         """This Home Assistant's address on the home's network, as set in its
         network settings (None when it has none)."""
@@ -217,7 +236,12 @@ class ControlRuntime:
                 raise control.ControlError("the entity isn't in Home Assistant now", 409)
             call = control.service_call(entity, asked.on, self._modes.get(entity.entity_id))
             if call is not None:
-                await hass.services.async_call(call.domain, call.service, call.data, blocking=True)
+                # The line in the home's Activity first, so the entity's change
+                # is shown as caused by it (one context).
+                context = Context()
+                hass.bus.async_fire(EVENT_SWITCHED, self._switched(entity, asked.on), context=context)
+                await hass.services.async_call(call.domain, call.service, call.data, blocking=True,
+                                               context=context)
         except control.ControlError as err:
             return _error(str(err), err.status)
         except HomeAssistantError as err:

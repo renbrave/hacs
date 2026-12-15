@@ -6,6 +6,8 @@ from typing import Final
 DOMAIN: Final = "solarchain"
 MANUFACTURER: Final = "SolarChain"
 MODEL: Final = "Solar home"
+# What SolarChain switched through the webhook, on the home's device (logbook.py).
+EVENT_SWITCHED: Final = f"{DOMAIN}_switched"
 
 CONF_API_URL: Final = "api_url"
 CONF_OAUTH: Final = "oauth"

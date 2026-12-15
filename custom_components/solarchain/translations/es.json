@@ -84,7 +84,7 @@
         }
       },
       "solar_window": {
-        "name": "{appliance}: ventana solar",
+        "name": "Ventana solar",
         "state": {
           "off": "Cerrada",
           "on": "Abierta"
@@ -116,7 +116,7 @@
         "name": "Producción solar"
       },
       "recommendation": {
-        "name": "{appliance}: recomendación",
+        "name": "Recomendación",
         "state": {
           "not_today": "Hoy no",
           "run_now": "Encender ahora",
@@ -159,7 +159,7 @@
         }
       },
       "suggested_start": {
-        "name": "{appliance}: inicio sugerido",
+        "name": "Inicio sugerido",
         "state_attributes": {
           "confidence": {
             "name": "Confianza",

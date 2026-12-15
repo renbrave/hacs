@@ -95,16 +95,24 @@ Home Assistant keeps the sign-in fresh by itself. When it can't (the link
 expired after 90 days, or was revoked), it asks you to sign in again: open
 the notification and sign in with the same SolarChain account.
 
-## Entities
+## Devices and entities
+
+Each home is a device: its solar system, with the powers now and the energy
+today. Each of its appliances is a device of its own, listed on the home's
+page under **Child devices**, with its recommendation, solar window and
+suggested start. The home's **Activity** lists what SolarChain switched in
+this Home Assistant ("SolarChain turned on Termo"); the switched device's own
+Activity shows SolarChain as the cause.
 
 Entity IDs follow Home Assistant's language when they are created. With
 Home Assistant in English and a home named "Casa" with a "Lavavajillas":
 `sensor.casa_solar_power`, `binary_sensor.casa_lavavajillas_solar_window`; in
 Spanish, `sensor.casa_produccion_solar`,
 `binary_sensor.casa_lavavajillas_ventana_solar`. Names are translated to
-English, Spanish and Portuguese (Brazil).
+English, Spanish and Portuguese (Brazil). Updating from 0.5 keeps every
+entity ID: the appliances' entities move to their own devices.
 
-Per home:
+The home's device:
 
 | Entity | Type | Unit | What it is |
 |---|---|---|---|
@@ -121,17 +129,17 @@ The power sensors are unavailable while the home has no fresh telemetry (no
 gateway heard from in 15 minutes); today's energy stays. A value the home
 doesn't measure (no battery, say) is *unknown*.
 
-Per enabled appliance (here *Lavavajillas*):
+Each enabled appliance's device (here *Lavavajillas*):
 
 | Entity | Type | What it is |
 |---|---|---|
-| Lavavajillas solar window | binary sensor | The trigger: opens the first time in the day the appliance can run on solar surplus inside its start window, stays open for its run time, then stays closed until the next day. Attributes `since`, `until` |
-| Lavavajillas recommendation | sensor (enum) | `run_now`, `wait`, `not_today` or `unknown` (no fresh data). Attributes `reason`, `start_at`, `start_local`, `start_day`, `solar_share` (part of its energy the sun covers), `power_w` |
-| Lavavajillas suggested start | sensor (timestamp) | The next start of its suggested routine: the hour the sun covered best over the last four weeks, for weekdays and weekends apart, on the home's clock (daylight saving included). Attributes `days`, `start`, `end`, `expected_solar_share`, `confidence` |
+| Solar window | binary sensor | The trigger: opens the first time in the day the appliance can run on solar surplus inside its start window, stays open for its run time, then stays closed until the next day. Attributes `since`, `until` |
+| Recommendation | sensor (enum) | `run_now`, `wait`, `not_today` or `unknown` (no fresh data). Attributes `reason`, `start_at`, `start_local`, `start_day`, `solar_share` (part of its energy the sun covers), `power_w` |
+| Suggested start | sensor (timestamp) | The next start of its suggested routine: the hour the sun covered best over the last four weeks, for weekdays and weekends apart, on the home's clock (daylight saving included). Attributes `days`, `start`, `end`, `expected_solar_share`, `confidence` |
 
 Appliances added later in the portal appear on their own; removed or disabled
-ones become unavailable (delete them from the entity settings if you don't
-want them back).
+ones become unavailable, and their device can then be deleted from its page
+(**⋮ → Delete**).
 
 Polling: each home every 5 minutes (telemetry arrives in 5-minute windows),
 the list of homes every hour, the suggested routines every 6 hours and at

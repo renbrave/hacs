@@ -1,5 +1,6 @@
-"""Binary sensors: the home's solar surplus and each appliance's solar window,
-the latched triggers SolarChain recomputes every 5 minutes."""
+"""Binary sensors: the home's solar surplus and each appliance's solar window
+(on the appliance's device), the latched triggers SolarChain recomputes
+every 5 minutes."""
 
 from functools import partial
 from typing import Any

@@ -84,7 +84,7 @@
         }
       },
       "solar_window": {
-        "name": "{appliance}: janela solar",
+        "name": "Janela solar",
         "state": {
           "off": "Fechada",
           "on": "Aberta"
@@ -116,7 +116,7 @@
         "name": "Produção solar"
       },
       "recommendation": {
-        "name": "{appliance}: recomendação",
+        "name": "Recomendação",
         "state": {
           "not_today": "Hoje não",
           "run_now": "Ligar agora",
@@ -159,7 +159,7 @@
         }
       },
       "suggested_start": {
-        "name": "{appliance}: início sugerido",
+        "name": "Início sugerido",
         "state_attributes": {
           "confidence": {
             "name": "Confiança",

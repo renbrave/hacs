@@ -84,7 +84,7 @@
         }
       },
       "solar_window": {
-        "name": "{appliance} solar window",
+        "name": "Solar window",
         "state": {
           "off": "Closed",
           "on": "Open"
@@ -116,7 +116,7 @@
         "name": "Solar power"
       },
       "recommendation": {
-        "name": "{appliance} recommendation",
+        "name": "Recommendation",
         "state": {
           "not_today": "Not today",
           "run_now": "Run now",
@@ -159,7 +159,7 @@
         }
       },
       "suggested_start": {
-        "name": "{appliance} suggested start",
+        "name": "Suggested start",
         "state_attributes": {
           "confidence": {
             "name": "Confidence",

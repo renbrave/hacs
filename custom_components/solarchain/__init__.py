@@ -7,12 +7,13 @@ through Home Assistant Cloud (webhook.py)."""
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_entry_oauth2_flow
+from homeassistant.helpers import config_entry_oauth2_flow, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SolarChainApi
-from .const import CONF_API_URL, CONF_OAUTH
+from .const import CONF_API_URL, CONF_OAUTH, DOMAIN
 from .coordinator import SolarChainConfigEntry, SolarChainCoordinator
+from .entity import appliance_identifier
 from .oauth import async_register_implementation
 from .webhook import async_drop_cloudhook, async_setup_control
 
@@ -50,6 +51,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolarChainConfigEntry) -
 async def async_remove_entry(hass: HomeAssistant, entry: SolarChainConfigEntry) -> None:
     """The integration removed: its cloudhook goes too (Home Assistant Cloud keeps it otherwise)."""
     await async_drop_cloudhook(hass, entry)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: SolarChainConfigEntry, device_entry: dr.DeviceEntry
+) -> bool:
+    """A home's or an appliance's device can be deleted once SolarChain no
+    longer lists it (the home left the account, the appliance was removed or
+    turned off); its entities were unavailable since."""
+    current: set[str] = set()
+    for site_id, home in (entry.runtime_data.data or {}).items():
+        current.add(site_id)
+        current.update(appliance_identifier(site_id, a["id"]) for a in home.appliances)
+    return not any(domain == DOMAIN and ident in current for domain, ident in device_entry.identifiers)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SolarChainConfigEntry) -> bool:

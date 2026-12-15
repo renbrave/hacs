@@ -1,5 +1,5 @@
-"""Sensors: the home's powers now and energy today; per appliance its
-recommendation and its suggested start."""
+"""Sensors: the home's powers now and energy today (its device); on each
+appliance's device, its recommendation and its suggested start."""
 
 from dataclasses import dataclass
 from datetime import datetime

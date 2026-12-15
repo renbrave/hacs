@@ -1,9 +1,13 @@
-"""Base entity: one device per home, entities of a home or of one appliance."""
+"""Base entity and devices. A home is one device, its solar system: the
+powers now, the energy today and the solar surplus. Each of its appliances is
+a device of its own, connected through the home's, with its recommendation,
+solar window and suggested start."""
 
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -13,6 +17,53 @@ from .coordinator import SolarChainConfigEntry, SolarChainCoordinator, SolarChai
 
 # (unique_id, factory) for each entity a home should have.
 type EntitySpecs = Iterable[tuple[str, Callable[[], Entity]]]
+
+
+def appliance_identifier(site_id: str, appliance_id: str) -> str:
+    """The device identifier of a home's appliance (a site ID has no "/")."""
+    return f"{site_id}/{appliance_id}"
+
+
+def home_device_info(site_id: str, name: str) -> DeviceInfo:
+    """The home's device: its solar system."""
+    return DeviceInfo(identifiers={(DOMAIN, site_id)}, name=name, manufacturer=MANUFACTURER, model=MODEL)
+
+
+def appliance_name(appliance: dict[str, Any]) -> str:
+    name = appliance.get("name")
+    return name if isinstance(name, str) and name.strip() else appliance["id"]
+
+
+def appliance_device_info(site_id: str, appliance: dict[str, Any], home_device_id: str) -> Any:
+    """An appliance's device: a child device of its home's, which the home's
+    device page lists."""
+    return dr.ChildDeviceInfo(
+        identifiers={(DOMAIN, appliance_identifier(site_id, appliance["id"]))},
+        name=appliance_name(appliance),
+        parent_device_id=home_device_id,
+    )
+
+
+@callback
+def async_update_devices(hass: HomeAssistant, entry: SolarChainConfigEntry) -> dict[str, str]:
+    """Create or rename the homes' and appliances' devices, a home's before
+    its appliances'; the homes' device IDs by site."""
+    registry = dr.async_get(hass)
+    homes: dict[str, str] = {}
+    for site_id, home in (entry.runtime_data.data or {}).items():
+        device = registry.async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers={(DOMAIN, site_id)}, name=home.name,
+            manufacturer=MANUFACTURER, model=MODEL,
+        )
+        homes[site_id] = device.id
+        for appliance in home.appliances:
+            registry.async_get_or_create_child(
+                config_entry_id=entry.entry_id,
+                identifiers={(DOMAIN, appliance_identifier(site_id, appliance["id"]))},
+                name=appliance_name(appliance),
+                parent_device_id=device.id,
+            )
+    return homes
 
 
 def entity_unique_id(site_id: str, key: str, appliance_id: str | None = None) -> str:
@@ -32,22 +83,18 @@ class SolarChainEntity(CoordinatorEntity[SolarChainCoordinator]):
         key: str,
         appliance: dict[str, Any] | None = None,
     ) -> None:
-        """Attach the entity to its home's device."""
+        """Attach the entity to its home's device, or its appliance's."""
         super().__init__(coordinator)
         self.site_id = site_id
         self.appliance_id: str | None = appliance["id"] if appliance else None
         self._attr_unique_id = entity_unique_id(site_id, key, self.appliance_id)
-        if appliance is not None:
-            name = appliance.get("name")
-            self._attr_translation_placeholders = {
-                "appliance": name if isinstance(name, str) and name.strip() else appliance["id"]
-            }
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, site_id)},
-            name=coordinator.data[site_id].name,
-            manufacturer=MANUFACTURER,
-            model=MODEL,
-        )
+        if appliance is None:
+            self._attr_device_info = home_device_info(site_id, coordinator.data[site_id].name)
+        else:
+            # Its home's device exists already (async_update_devices).
+            home_device = dr.async_get(coordinator.hass).async_get_device_by_identifier(
+                (DOMAIN, site_id), coordinator.config_entry.entry_id)
+            self._attr_device_info = appliance_device_info(site_id, appliance, home_device.id)
 
     @property
     def home(self) -> SolarChainHome | None:
@@ -88,6 +135,8 @@ def add_entities_as_they_appear(
 
     @callback
     def add_new() -> None:
+        # The devices first: an appliance's is connected through its home's.
+        async_update_devices(coordinator.hass, entry)
         new = []
         for site_id, home in (coordinator.data or {}).items():
             for unique_id, factory in specs(coordinator, site_id, home):
