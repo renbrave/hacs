@@ -120,7 +120,9 @@ class SolarChainFlowHandler(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, 
         (the classic page at the old address ignores it)."""
         if not self._oauth:
             return {}
-        data = {"scope": sign_in_scope(self._oauth["scope"], self._share)}
+        # The page always asks which account: a session left in the browser
+        # (another account's, say) doesn't sign in by itself.
+        data = {"scope": sign_in_scope(self._oauth["scope"], self._share), "prompt": "login"}
         if (lang := login_language(self.hass.config.language)) is not None:
             data["lang"] = lang
         return data
@@ -279,7 +281,11 @@ class SolarChainOptionsFlow(OptionsFlowWithReload):
                 home = ids[0] if len(ids) == 1 else entry.options.get(CONF_DEVICES_HOME)
             options = {CONF_SHARE_DEVICES: share, CONF_DEVICES_HOME: home, CONF_CONTROL_ENTITIES: allowed,
                        CONF_CONTROL_VIA: via}
-            if allowed and via == VIA_CLOUD and not cloud_ready(self.hass):
+            if (share or allowed) and not ids:
+                # Only a home's owner sends its list or lets the gateway switch
+                # (the API refuses anyone else): this account owns none.
+                errors["base"] = "not_owner"
+            elif allowed and via == VIA_CLOUD and not cloud_ready(self.hass):
                 # Over the internet needs Home Assistant Cloud, signed in with a subscription.
                 errors[CONF_CONTROL_VIA] = "cloud_unavailable"
         if user_input is not None and not errors:

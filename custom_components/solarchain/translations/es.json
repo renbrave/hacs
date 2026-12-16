@@ -67,10 +67,19 @@
     },
     "abort": {
       "not_loaded": "SolarChain no está conectado ahora. Vuelve a intentarlo cuando la integración haya cargado.",
-      "sign_in_again": "Guardado. Enviar la lista o dejar que el gateway de SolarChain encienda y apague dispositivos necesita un permiso que el último inicio de sesión no pidió: vuelve a iniciar sesión en SolarChain desde el aviso en Ajustes > Dispositivos y servicios."
+      "sign_in_again": "Guardado. Enviar la lista o dejar que el gateway de SolarChain encienda y apague dispositivos necesita un permiso que el último inicio de sesión no pidió: vuelve a iniciar sesión en SolarChain desde el aviso en Configuración > Dispositivos y servicios."
     },
     "error": {
-      "cloud_unavailable": "Home Assistant Cloud no tiene una sesión con suscripción activa. Inicia sesión en Ajustes > Home Assistant Cloud, o elige el gateway de SolarChain."
+      "cloud_unavailable": "Home Assistant Cloud no tiene una sesión con suscripción activa. Inicia sesión en Configuración > Home Assistant Cloud, o elige el gateway de SolarChain.",
+      "not_owner": "Este Home Assistant inició sesión en SolarChain con una cuenta que no es dueña de ninguna de sus casas, y solo el dueño de una casa puede compartir su lista de electrodomésticos o dejar que el gateway encienda y apague dispositivos. Quita la integración SolarChain y agrégala de nuevo, iniciando sesión con la cuenta del dueño."
+    }
+  },
+  "device": {
+    "managed_appliances": {
+      "name": "{home} · Gestionados por SolarChain"
+    },
+    "other_appliances": {
+      "name": "{home} · Otros electrodomésticos"
     }
   },
   "entity": {
@@ -106,11 +115,58 @@
       "battery_soc": {
         "name": "Nivel de la batería"
       },
+      "energy_today": {
+        "name": "Consumo de hoy",
+        "state_attributes": {
+          "run_minutes": {
+            "name": "Minutos encendido"
+          },
+          "measured": {
+            "name": "Medido por el enchufe"
+          }
+        }
+      },
       "grid_power": {
         "name": "Potencia de la red"
       },
       "load_power": {
         "name": "Consumo de la casa"
+      },
+      "monthly_savings": {
+        "name": "Ahorro al mes",
+        "state_attributes": {
+          "days": {
+            "name": "Días con que se estima"
+          },
+          "min_days": {
+            "name": "Días que necesita"
+          },
+          "solar_kwh_month": {
+            "name": "Energía solar al mes (kWh)"
+          },
+          "price_clp_kwh": {
+            "name": "Precio por kWh"
+          },
+          "injection_clp_kwh": {
+            "name": "Valor de la inyección por kWh"
+          }
+        }
+      },
+      "power": {
+        "name": "Consumo ahora",
+        "state_attributes": {
+          "plug": {
+            "name": "Enchufe",
+            "state": {
+              "on": "Encendido",
+              "off": "Apagado",
+              "offline": "Sin conexión"
+            }
+          },
+          "measured": {
+            "name": "Medido por el enchufe"
+          }
+        }
       },
       "pv_power": {
         "name": "Producción solar"

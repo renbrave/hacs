@@ -5,12 +5,18 @@ every 5 minutes."""
 from functools import partial
 from typing import Any
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.binary_sensor import DOMAIN as BINARY_SENSOR_DOMAIN, BinarySensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SolarChainConfigEntry, SolarChainCoordinator, SolarChainHome
-from .entity import EntitySpecs, SolarChainEntity, add_entities_as_they_appear, entity_unique_id
+from .entity import (
+    EntitySpecs,
+    SolarChainEntity,
+    add_entities_as_they_appear,
+    appliances_with_entities,
+    entity_unique_id,
+)
 
 PARALLEL_UPDATES = 0
 
@@ -20,7 +26,7 @@ def _specs(coordinator: SolarChainCoordinator, site_id: str, home: SolarChainHom
         entity_unique_id(site_id, SolarChainSurplusBinarySensor.key),
         partial(SolarChainSurplusBinarySensor, coordinator, site_id),
     )
-    for appliance in home.appliances:
+    for appliance in appliances_with_entities(coordinator, site_id, home):
         yield (
             entity_unique_id(site_id, SolarChainSolarWindowBinarySensor.key, appliance["id"]),
             partial(SolarChainSolarWindowBinarySensor, coordinator, site_id, appliance),
@@ -33,7 +39,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the binary sensors of every home, and of homes and appliances added later."""
-    add_entities_as_they_appear(entry, async_add_entities, _specs)
+    add_entities_as_they_appear(entry, async_add_entities, _specs, BINARY_SENSOR_DOMAIN)
 
 
 class _TriggerSensor(SolarChainEntity, BinarySensorEntity):

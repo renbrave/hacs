@@ -70,7 +70,16 @@
       "sign_in_again": "Saved. Sending the list or letting SolarChain's gateway switch devices needs a permission the last sign-in didn't ask for: sign in to SolarChain again from the notification under Settings > Devices & services."
     },
     "error": {
-      "cloud_unavailable": "Home Assistant Cloud isn't signed in with an active subscription. Sign in under Settings > Home Assistant Cloud, or choose the SolarChain gateway."
+      "cloud_unavailable": "Home Assistant Cloud isn't signed in with an active subscription. Sign in under Settings > Home Assistant Cloud, or choose the SolarChain gateway.",
+      "not_owner": "This Home Assistant signed in to SolarChain with an account that doesn't own any of its homes, and only a home's owner can share its appliance list or let the gateway switch devices. Remove the SolarChain integration and add it again, signing in with the owner's account."
+    }
+  },
+  "device": {
+    "managed_appliances": {
+      "name": "{home} · Managed by SolarChain"
+    },
+    "other_appliances": {
+      "name": "{home} · Other appliances"
     }
   },
   "entity": {
@@ -106,11 +115,58 @@
       "battery_soc": {
         "name": "Battery level"
       },
+      "energy_today": {
+        "name": "Energy today",
+        "state_attributes": {
+          "run_minutes": {
+            "name": "Minutes on"
+          },
+          "measured": {
+            "name": "Measured by the plug"
+          }
+        }
+      },
       "grid_power": {
         "name": "Grid power"
       },
       "load_power": {
         "name": "Home consumption"
+      },
+      "monthly_savings": {
+        "name": "Monthly savings",
+        "state_attributes": {
+          "days": {
+            "name": "Days it is estimated with"
+          },
+          "min_days": {
+            "name": "Days it needs"
+          },
+          "solar_kwh_month": {
+            "name": "Solar energy a month (kWh)"
+          },
+          "price_clp_kwh": {
+            "name": "Price per kWh"
+          },
+          "injection_clp_kwh": {
+            "name": "Injection credit per kWh"
+          }
+        }
+      },
+      "power": {
+        "name": "Power now",
+        "state_attributes": {
+          "plug": {
+            "name": "Plug",
+            "state": {
+              "on": "On",
+              "off": "Off",
+              "offline": "Offline"
+            }
+          },
+          "measured": {
+            "name": "Measured by the plug"
+          }
+        }
       },
       "pv_power": {
         "name": "Solar power"

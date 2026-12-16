@@ -127,6 +127,12 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
         self._devices_count: int | None = None
         self._devices_paused_until: datetime | None = None
         self._devices_refused = False
+        # Appliances whose device waits to move to its other group (entity.py
+        # async_update_devices), (site_id, appliance_id): moved on a reload.
+        self.moving: set[tuple[str, str]] = set()
+        # The entities' names in Home Assistant's entity ID language, for an
+        # appliance's entity IDs (entity.py appliance_entity_id; __init__.py).
+        self.object_id_names: dict[str, str] = {}
 
     @property
     def owned_homes(self) -> list[tuple[str, str]]:

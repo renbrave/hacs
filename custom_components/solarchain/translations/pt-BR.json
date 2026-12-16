@@ -70,7 +70,16 @@
       "sign_in_again": "Salvo. Enviar a lista ou deixar o gateway da SolarChain ligar e desligar dispositivos precisa de uma permissão que o último login não pediu: entre novamente na SolarChain pelo aviso em Configurações > Dispositivos e serviços."
     },
     "error": {
-      "cloud_unavailable": "O Home Assistant Cloud não está conectado com uma assinatura ativa. Entre em Configurações > Home Assistant Cloud, ou escolha o gateway da SolarChain."
+      "cloud_unavailable": "O Home Assistant Cloud não está conectado com uma assinatura ativa. Entre em Configurações > Home Assistant Cloud, ou escolha o gateway da SolarChain.",
+      "not_owner": "Este Home Assistant entrou na SolarChain com uma conta que não é dona de nenhuma das casas, e só o dono de uma casa pode compartilhar a lista de eletrodomésticos ou deixar o gateway ligar e desligar dispositivos. Remova a integração SolarChain e adicione-a de novo, entrando com a conta do dono."
+    }
+  },
+  "device": {
+    "managed_appliances": {
+      "name": "{home} · Gerenciados pela SolarChain"
+    },
+    "other_appliances": {
+      "name": "{home} · Outros eletrodomésticos"
     }
   },
   "entity": {
@@ -106,11 +115,58 @@
       "battery_soc": {
         "name": "Nível da bateria"
       },
+      "energy_today": {
+        "name": "Consumo hoje",
+        "state_attributes": {
+          "run_minutes": {
+            "name": "Minutos ligado"
+          },
+          "measured": {
+            "name": "Medido pela tomada"
+          }
+        }
+      },
       "grid_power": {
         "name": "Potência da rede"
       },
       "load_power": {
         "name": "Consumo da casa"
+      },
+      "monthly_savings": {
+        "name": "Economia por mês",
+        "state_attributes": {
+          "days": {
+            "name": "Dias da estimativa"
+          },
+          "min_days": {
+            "name": "Dias necessários"
+          },
+          "solar_kwh_month": {
+            "name": "Energia solar por mês (kWh)"
+          },
+          "price_clp_kwh": {
+            "name": "Preço por kWh"
+          },
+          "injection_clp_kwh": {
+            "name": "Crédito da injeção por kWh"
+          }
+        }
+      },
+      "power": {
+        "name": "Consumo agora",
+        "state_attributes": {
+          "plug": {
+            "name": "Tomada",
+            "state": {
+              "on": "Ligada",
+              "off": "Desligada",
+              "offline": "Sem conexão"
+            }
+          },
+          "measured": {
+            "name": "Medido pela tomada"
+          }
+        }
       },
       "pv_power": {
         "name": "Produção solar"

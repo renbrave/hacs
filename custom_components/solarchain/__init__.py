@@ -6,14 +6,15 @@ local-only one its gateway calls on the home's network, or one reached
 through Home Assistant Cloud (webhook.py)."""
 
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_entry_oauth2_flow, device_registry as dr
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.generated import languages
+from homeassistant.helpers import config_entry_oauth2_flow, device_registry as dr, translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SolarChainApi
 from .const import CONF_API_URL, CONF_OAUTH, DOMAIN
 from .coordinator import SolarChainConfigEntry, SolarChainCoordinator
-from .entity import appliance_identifier
+from .entity import appliance_group, appliance_identifier, async_update_devices, group_identifier
 from .oauth import async_register_implementation
 from .webhook import async_drop_cloudhook, async_setup_control
 
@@ -44,6 +45,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolarChainConfigEntry) -
             await control.async_stop()
         raise
     entry.runtime_data = coordinator
+    # Entity IDs are in Home Assistant's language where it makes them so, else in English.
+    object_id_language = (
+        hass.config.language if hass.config.language in languages.NATIVE_ENTITY_IDS else languages.DEFAULT_LANGUAGE
+    )
+    coordinator.object_id_names = await translation.async_get_translations(
+        hass, object_id_language, "entity", {DOMAIN})
+    # The devices before any entity: an appliance whose group changed moves now.
+    async_update_devices(hass, entry, move=True)
+
+    @callback
+    def sync_devices() -> None:
+        # Before the platforms' listeners (registered after this one), which
+        # add the entities of new homes and appliances to these devices. An
+        # appliance that changed group moves on a reload.
+        moving = async_update_devices(hass, entry, move=False)
+        if moving and not coordinator.moving:
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+        coordinator.moving = moving
+
+    entry.async_on_unload(coordinator.async_add_listener(sync_devices))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -56,13 +77,15 @@ async def async_remove_entry(hass: HomeAssistant, entry: SolarChainConfigEntry) 
 async def async_remove_config_entry_device(
     hass: HomeAssistant, entry: SolarChainConfigEntry, device_entry: dr.DeviceEntry
 ) -> bool:
-    """A home's or an appliance's device can be deleted once SolarChain no
-    longer lists it (the home left the account, the appliance was removed or
-    turned off); its entities were unavailable since."""
+    """A home's, an appliance group's or an appliance's device can be
+    deleted once SolarChain no longer lists it (the home left the account, the
+    group has no appliance left, the appliance was removed or turned off);
+    its entities were unavailable since."""
     current: set[str] = set()
     for site_id, home in (entry.runtime_data.data or {}).items():
         current.add(site_id)
         current.update(appliance_identifier(site_id, a["id"]) for a in home.appliances)
+        current.update(group_identifier(site_id, appliance_group(a)) for a in home.appliances)
     return not any(domain == DOMAIN and ident in current for domain, ident in device_entry.identifiers)
 
 

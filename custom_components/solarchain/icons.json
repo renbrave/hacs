@@ -18,11 +18,20 @@
       "battery_power": {
         "default": "mdi:battery-charging"
       },
+      "energy_today": {
+        "default": "mdi:lightning-bolt"
+      },
       "grid_power": {
         "default": "mdi:transmission-tower"
       },
       "load_power": {
         "default": "mdi:home-lightning-bolt"
+      },
+      "monthly_savings": {
+        "default": "mdi:piggy-bank-outline"
+      },
+      "power": {
+        "default": "mdi:flash"
       },
       "pv_power": {
         "default": "mdi:solar-power"

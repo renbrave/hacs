@@ -85,9 +85,12 @@ Assistant and add the integration. A new version is installed the same way.
    my appliance list** if you own the home and want to pick its appliances
    from Home Assistant's devices in the portal (off unless you tick it).
 3. Sign in on SolarChain's login page (`auth.solarchain.cl`, in Home
-   Assistant's language). My Home Assistant brings you back and the
-   integration lists your homes. Sharing, with several homes of your own, it
-   asks which one this Home Assistant is in.
+   Assistant's language) with the home owner's account: only the owner's
+   can share the appliance list or let the gateway switch devices. The page
+   always asks which account, even when the browser is signed in to another.
+   My Home Assistant brings you back and the integration lists your homes.
+   Sharing, with several homes of your own, it asks which one this Home
+   Assistant is in.
 4. Each home becomes a device with the entities below. The entry is named
    after the home, or "SolarChain" when the account sees several.
 
@@ -98,19 +101,25 @@ the notification and sign in with the same SolarChain account.
 ## Devices and entities
 
 Each home is a device: its solar system, with the powers now and the energy
-today. Each of its appliances is a device of its own, listed on the home's
-page under **Child devices**, with its recommendation, solar window and
-suggested start. The home's **Activity** lists what SolarChain switched in
-this Home Assistant ("SolarChain turned on Termo"); the switched device's own
-Activity shows SolarChain as the cause.
+today. Its appliances are in two groups, each a device connected through the
+home's: **Managed by SolarChain** (the appliances SolarChain switches
+itself) and **Other appliances**. Each appliance is a device of its own,
+listed on its group's page under **Child devices**, with its recommendation,
+solar window and suggested start; with a linked plug, also what it draws now
+and what it used today, and, managed, what SolarChain's management saves it
+a month, as the portal's Smart home page shows them. The home's **Activity**
+lists what SolarChain switched in this Home Assistant ("SolarChain turned on
+Termo"); the switched device's own Activity shows SolarChain as the cause.
 
 Entity IDs follow Home Assistant's language when they are created. With
 Home Assistant in English and a home named "Casa" with a "Lavavajillas":
 `sensor.casa_solar_power`, `binary_sensor.casa_lavavajillas_solar_window`; in
 Spanish, `sensor.casa_produccion_solar`,
 `binary_sensor.casa_lavavajillas_ventana_solar`. Names are translated to
-English, Spanish and Portuguese (Brazil). Updating from 0.5 keeps every
-entity ID: the appliances' entities move to their own devices.
+English, Spanish and Portuguese (Brazil). An appliance's entity IDs keep its
+home's and its own name whatever its group (`sensor.casa_termo_power_now`).
+Updating from 0.5 or 0.6 keeps every entity ID: the appliances' devices move
+into their groups.
 
 The home's device:
 
@@ -129,6 +138,16 @@ The power sensors are unavailable while the home has no fresh telemetry (no
 gateway heard from in 15 minutes); today's energy stays. A value the home
 doesn't measure (no battery, say) is *unknown*.
 
+The home's page lists the two groups under **Connected devices**, and each
+group's page its appliances. A group shows its totals: *Power now*, what its
+appliances with a linked plug draw together, and, the managed one, *Monthly
+savings*, the management's for all of them. When SolarChain starts or stops
+managing an appliance (its
+*Managed by SolarChain* switch in the portal), its device moves to the other
+group: the integration reloads itself once to move it (Home Assistant can't
+give a device another parent), and its entities keep their IDs and
+settings.
+
 Each enabled appliance's device (here *Lavavajillas*):
 
 | Entity | Type | What it is |
@@ -136,14 +155,17 @@ Each enabled appliance's device (here *Lavavajillas*):
 | Solar window | binary sensor | The trigger: opens the first time in the day the appliance can run on solar surplus inside its start window, stays open for its run time, then stays closed until the next day. Attributes `since`, `until` |
 | Recommendation | sensor (enum) | `run_now`, `wait`, `not_today` or `unknown` (no fresh data). Attributes `reason`, `start_at`, `start_local`, `start_day`, `solar_share` (part of its energy the sun covers), `power_w` |
 | Suggested start | sensor (timestamp) | The next start of its suggested routine: the hour the sun covered best over the last four weeks, for weekdays and weekends apart, on the home's clock (daylight saving included). Attributes `days`, `start`, `end`, `expected_solar_share`, `confidence` |
+| Power now | sensor (W) | With a linked plug: what it draws, the plug's reading when the plug measures, else its rated power while on (`measured` false); 0 when off, unknown while the plug is offline. Attributes `plug` (`on`, `off`, `offline`), `measured` |
+| Energy today | sensor (kWh) | With a linked plug: what it used today as SolarChain counts it (the plug's readings, else its rated power for its time on), back to 0 at the home's local midnight; usable as an individual device in the Energy dashboard. Attributes `run_minutes`, `measured` |
+| Monthly savings | sensor (CLP) | Managed by SolarChain: what the management saves it a month, the solar energy it used that the home would have exported, at the home's price less the injection credit (the portal's estimate; the battery isn't counted). Unknown until SolarChain has managed it 3 days. Refreshed every 6 hours. Attributes `days`, `min_days`, `solar_kwh_month`, `price_clp_kwh`, `injection_clp_kwh` |
 
 Appliances added later in the portal appear on their own; removed or disabled
 ones become unavailable, and their device can then be deleted from its page
 (**⋮ → Delete**).
 
-Polling: each home every 5 minutes (telemetry arrives in 5-minute windows),
-the list of homes every hour, the suggested routines every 6 hours and at
-startup.
+Polling: each home every 5 minutes (telemetry arrives in 5-minute windows;
+the appliances' power and today's use with it), the list of homes every hour,
+the suggested routines and the savings every 6 hours and at startup.
 
 ## The appliance list
 
@@ -239,7 +261,8 @@ picks one there, and *Managed by SolarChain* switches it.
   (`/config/.storage/core.config_entries`) and refreshes them. The
   integration never logs them; diagnostics redact the tokens and the client ID.
 - **What travels.** From SolarChain: the home's current powers, today's
-  energy, recommendations, trigger sensors and routines. To SolarChain: the
+  energy, recommendations, trigger sensors and routines, and its appliances'
+  power, use today and savings. To SolarChain: the
   appliance list above, only while you share it. SolarChain's privacy policy
   (§14) covers it. The logs and diagnostics count the devices sent, never
   name them.
@@ -370,6 +393,17 @@ The water heater at its suggested start, unless SolarChain says to wait:
   a week of data, and an appliance the sun can't carry gets none.
 - **Asked to sign in again**: sign in with the same SolarChain account; a
   different one is refused.
+- **"…signed in to SolarChain with an account that doesn't own any of its
+  homes"** when saving *Configure*, or the portal says Home Assistant reads
+  the home with an account that isn't the owner's: the integration was set
+  up with another account (an admin's, or one that only receives the home's
+  alerts). It reads the home, but SolarChain takes the appliance list and
+  the devices the gateway may switch only from the owner's account. Remove
+  the integration (**Settings → Devices & services → SolarChain → ⋮ →
+  Delete**) and add it again, signing in with the owner's account. Before
+  0.6.1 the login page could sign in with the browser's last session by
+  itself: open the sign-in in a private window, or clear the browser's
+  cookies for `auth.solarchain.cl` first.
 - **The portal offers nothing from Home Assistant**: sharing is off, the
   integration waits for a new sign-in (its notification), the account doesn't
   own the home, or no device looks like an appliance. A smart plug named for
