@@ -33,6 +33,7 @@ from .api import (
     SolarChainApiError,
     SolarChainAuthError,
     SolarChainForbiddenError,
+    SolarChainUnknownHomeError,
     has_devices_scope,
     owned_homes,
 )
@@ -64,7 +65,7 @@ class SolarChainHome:
     """One home as last read."""
 
     site: dict[str, Any]  # from GET home/sites
-    view: dict[str, Any] | None = None  # GET home/sites/{id}; None while refused (403)
+    view: dict[str, Any] | None = None  # GET home/sites/{id}; None while refused (403, or 400 unknown home)
     routines: dict[str, Any] | None = None  # GET home/sites/{id}/routines
     routines_at: datetime | None = None
     forbidden: bool = False
@@ -118,7 +119,7 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
         self.control = control
         self._sites: list[dict[str, Any]] = []
         self._sites_at: datetime | None = None
-        # Homes whose 403 was already logged.
+        # Homes whose refusal (403, or 400 unknown home) was already logged.
         self._refused: set[str] = set()
         # The appliance list: what went last (target and devices) and when,
         # how many, and whether SolarChain stopped taking it.
@@ -200,14 +201,23 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
         try:
             view = await self.api.async_get_home(site_id)
             routines, routines_at = await self._async_routines(site_id, previous, now)
-        except SolarChainForbiddenError:
+        except (SolarChainForbiddenError, SolarChainUnknownHomeError) as err:
+            # One home refused leaves the others: its entities go unavailable
+            # until it reads again, and the refusal is logged once.
             if site_id not in self._refused:
                 self._refused.add(site_id)
-                _LOGGER.warning(
-                    "SolarChain refused access to home %s (403): its smart home integrations may be "
-                    "turned off in the SolarChain portal. Its entities are unavailable",
-                    site_id,
-                )
+                if isinstance(err, SolarChainUnknownHomeError):
+                    _LOGGER.warning(
+                        "SolarChain doesn't know home %s, or this account can no longer see it (400): "
+                        "it may have been removed, or your access to it. Its entities are unavailable",
+                        site_id,
+                    )
+                else:
+                    _LOGGER.warning(
+                        "SolarChain refused access to home %s (403): its smart home integrations may be "
+                        "turned off in the SolarChain portal. Its entities are unavailable",
+                        site_id,
+                    )
             return SolarChainHome(site=site, forbidden=True)
         if site_id in self._refused:
             self._refused.discard(site_id)
@@ -226,7 +236,7 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
             return routines, fetched_at
         try:
             return await self.api.async_get_routines(site_id), now
-        except (SolarChainAuthError, SolarChainForbiddenError):
+        except (SolarChainAuthError, SolarChainForbiddenError, SolarChainUnknownHomeError):
             raise
         except SolarChainApiError as err:
             _LOGGER.debug("Keeping the routines of home %s for now: %s", site_id, err)
@@ -291,7 +301,7 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
         elif result == "forbidden":
             self._devices_paused_until = now + SITES_INTERVAL
             _LOGGER.info(
-                "SolarChain didn't take this Home Assistant's appliance list for home %s (403): only "
+                "SolarChain didn't take this Home Assistant's appliance list for home %s: only "
                 "the home's owner can send it, while its smart home integrations are on. Trying again in an hour",
                 target,
             )
@@ -299,7 +309,8 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
     async def _async_put_devices(
         self, site_id: str, listed: list[dict[str, str]], block: dict[str, Any] | None
     ) -> str:
-        """"sent", "forbidden" (403), "refused" (401: not again until the
+        """"sent", "forbidden" (403, or 400 unknown home: the home takes
+        nothing from this account now), "refused" (401: not again until the
         entry reloads) or "failed" (anything else: the next poll retries)."""
         try:
             await self.api.async_put_devices(site_id, listed, block)
@@ -312,7 +323,7 @@ class SolarChainCoordinator(DataUpdateCoordinator[dict[str, SolarChainHome]]):
                 "from the SolarChain integration's options to send it"
             )
             return "refused"
-        except SolarChainForbiddenError:
+        except (SolarChainForbiddenError, SolarChainUnknownHomeError):
             return "forbidden"
         except SolarChainApiError as err:
             _LOGGER.debug("The appliance list for home %s didn't go: %s", site_id, err)

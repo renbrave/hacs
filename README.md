@@ -381,9 +381,11 @@ The water heater at its suggested start, unless SolarChain says to wait:
   *Smart home integrations* on the portal's *Integrations* page, under *Smart
   home*. The account must own the home or receive its alerts.
 - **All entities of one home unavailable, and the log says SolarChain refused
-  access (403)**: *Smart home integrations* was turned off for that home, or
-  your access to it was removed. They come back on their own once it's on
-  again. A home no longer shared with the account goes unavailable within the hour.
+  access (403)**: *Smart home integrations* was turned off for that home. If
+  the log says instead that SolarChain doesn't know the home (400), your access
+  to it was removed, or the home was. They come back on their own once it's on
+  again, or your access is back. A home no longer shared with the account goes
+  unavailable within the hour.
 - **Power sensors unavailable**: the home's gateway hasn't sent telemetry in
   15 minutes. Check it in the portal.
 - **Solar surplus and solar windows unavailable**: SolarChain isn't computing

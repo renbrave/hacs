@@ -1,6 +1,7 @@
 """Client for SolarChain's smart home API.
 
-Routes (base URL ending in /prod/):
+Routes, after the API's base URL (https://api.solarchain.cl/ unless the owner
+gives another, const.py DEFAULT_API_URL; it always ends in a slash):
   GET home/config               public: the OAuth endpoints and client ID
   GET home/sites                the homes the account sees
   GET home/sites/{id}           a home now: snapshot, today, recommendations, sensors
@@ -72,7 +73,28 @@ class SolarChainAuthError(SolarChainApiError):
 
 
 class SolarChainForbiddenError(SolarChainApiError):
-    """403: no access, or smart home integrations are off for that home."""
+    """403: no access (the list of homes), or the account reads the home but
+    may not do this: its smart home integrations are off, its plan, or the
+    appliance list of a home it doesn't own."""
+
+
+class SolarChainUnknownHomeError(SolarChainApiError):
+    """400 `Unknown site_id`: a home the account can't see, or one that is
+    gone. SolarChain answers both alike, so nobody learns which homes exist."""
+
+
+# How SolarChain's 400 for such a home starts (its backend's lib/access.py UnknownSite).
+UNKNOWN_HOME = "Unknown site_id"
+
+
+async def _unknown_home(resp: aiohttp.ClientResponse) -> bool:
+    """Whether a 400 is SolarChain's `Unknown site_id`, not a refused request."""
+    try:
+        body = await resp.json(content_type=None)
+    except (aiohttp.ClientError, ValueError):
+        return False
+    error = body.get("error") if isinstance(body, dict) else None
+    return isinstance(error, str) and error.startswith(UNKNOWN_HOME)
 
 
 def _https(value: Any) -> URL | None:
@@ -203,6 +225,8 @@ class SolarChainApi:
                     raise SolarChainAuthError(f"{method} {path}: HTTP 401", resp.status)
                 if resp.status == HTTPStatus.FORBIDDEN:
                     raise SolarChainForbiddenError(f"{method} {path}: HTTP 403", resp.status)
+                if resp.status == HTTPStatus.BAD_REQUEST and await _unknown_home(resp):
+                    raise SolarChainUnknownHomeError(f"{method} {path}: HTTP 400 (unknown home)", resp.status)
                 if resp.status >= 400:
                     raise SolarChainApiError(f"{method} {path}: HTTP {resp.status}", resp.status)
                 data = await resp.json(content_type=None)

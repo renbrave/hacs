@@ -179,7 +179,7 @@ class SolarChainEntity(CoordinatorEntity[SolarChainCoordinator]):
 
     @property
     def view(self) -> dict[str, Any] | None:
-        """The home's view, None while it is refused (403)."""
+        """The home's view, None while it is refused (403, or 400 unknown home)."""
         home = self.home
         return home.view if home else None
 
